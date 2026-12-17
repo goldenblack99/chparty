@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry &amp; Bright · Christmas Party</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070707">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;1,9..144,500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#070707;--pine2:#1b1011;--card:#140d0e;--gold:#ff3d4f;--berry:#b3121f;--snow:#f6f1f1;--mute:#b99ca0;--r:22px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--pine);color:var(--snow);line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,.serif{font-family:Fraunces,Georgia,serif}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+main{max-width:760px;margin:0 auto;padding:0 18px 60px}
+section{margin-top:22px}
+.card{background:var(--card);border-radius:var(--r);padding:22px;border:1px solid #ffffff14}
+h2{font-size:1.6rem;font-weight:800;margin-bottom:12px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,background .2s;color:#fff;background:var(--gold)}
+button:active,.btn:active{transform:scale(.96)}
+.ghost{background:#ffffff14;color:var(--snow)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;width:100%;padding:12px 16px;border-radius:999px;border:1px solid #ffffff2a;background:#000000aa;color:var(--snow)}
+input::placeholder{color:#8f7478}
+/* Hero */
+.lights{height:46px;display:flex;justify-content:space-around;padding-top:6px;background:radial-gradient(ellipse at top,#ffffff10,transparent 70%)}
+.lights i{width:14px;height:22px;border-radius:50% 50% 55% 55%;margin-top:14px;animation:glow 2.4s infinite alternate;position:relative}
+.lights i::before{content:"";position:absolute;left:5px;top:-14px;width:4px;height:14px;background:#2a2a2a;border-radius:2px}
+@keyframes glow{from{opacity:.45;box-shadow:0 0 4px currentColor}to{opacity:1;box-shadow:0 0 18px 3px currentColor}}
+.hero{text-align:center;padding:34px 0 8px}
+.hero p.k{color:var(--gold);font-weight:700;letter-spacing:.04em}
+h1{font-size:clamp(3rem,15vw,6rem);line-height:.95;font-weight:800;margin:10px 0 6px;animation:rise 1.2s cubic-bezier(.2,.8,.2,1) both}
+h1 em{font-style:italic;font-weight:500;color:var(--gold)}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.97)}}
+.when{color:var(--mute)}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.count div{background:var(--pine2);border:1px solid #ff3d4f55;border-radius:18px;padding:14px 4px}
+.count b{display:block;font:800 clamp(1.8rem,9vw,3rem)/1 Fraunces,serif;font-variant-numeric:tabular-nums;color:var(--gold)}
+.count span{font-size:.8rem;color:var(--mute)}
+/* Info */
+.row{display:flex;gap:12px;margin:10px 0;color:var(--snow)}
+.row small{display:block;color:var(--mute)}
+.row a{color:var(--gold);font-weight:700}
+.map{margin-top:14px;border-radius:16px;overflow:hidden;height:240px;background:var(--pine2);display:grid;place-items:center;text-align:center;color:var(--mute)}
+.map iframe{width:100%;height:100%;border:0}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.actions .btn{flex-direction:column;border-radius:18px;padding:14px 6px;font-size:.9rem;gap:4px}
+.actions .btn span{font-size:1.4rem}
+.actions .pm{background:var(--berry);color:#fff}
+/* Gallery */
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar input{flex:1 1 150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid figure{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--pine2);cursor:pointer;animation:rise .5s both}
+.grid img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.grid figure:hover img{transform:scale(1.06)}
+.grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:.8rem;font-weight:700;background:linear-gradient(transparent,#000b)}
+.empty{color:var(--mute);padding:10px 0}
+#lb{position:fixed;inset:0;background:#000e;z-index:100;display:none;place-items:center;padding:16px}
+#lb.on{display:grid}
+#lb img{max-width:100%;max-height:80vh;border-radius:14px}
+#lb p{text-align:center;margin-top:10px}
+/* Chat */
+#msgs{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 10px}
+.m{max-width:82%;padding:9px 14px;border-radius:18px 18px 18px 4px;background:var(--pine2);animation:rise .3s both}
+.m b{display:block;font-size:.75rem;color:var(--gold)}
+.m.me{align-self:flex-end;background:var(--berry);border-radius:18px 18px 4px 18px}
+.m.me b{color:#ffd0d4}
+.m time{font-size:.68rem;opacity:.6;margin-left:6px}
+#cf{display:flex;gap:8px;margin-top:6px}
+/* RSVP */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips span{background:var(--pine2);padding:5px 12px;border-radius:999px;font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:var(--snow);color:#111;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:120;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.note{background:#d63a4e33;border:1px solid var(--berry);border-radius:14px;padding:12px 16px;margin-top:22px;display:none}
+footer{text-align:center;color:var(--mute);margin-top:34px}
+.gb{text-align:center;font:800 1.1rem Fraunces,serif;letter-spacing:.3em;color:var(--gold);margin-top:10px;padding-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<!-- ============================================================
+  ✏️  EDIT EVERYTHING IMPORTANT HERE (one place)
+============================================================= -->
+<script>
+const CONFIG = {
+  partyName: "Merry & Bright",
+  // ISO date WITH timezone offset. +05:30 = Sri Lanka time.
+  partyDate: "2026-12-27T10:00:00+05:30",
+  dateLabel: "Sunday, 27 December 2026",
+  timeLabel: "10:00 AM",
+  description: "Join us for a joyful Christmas celebration filled with laughter, food, music and great company!",
+
+  // Location – change these when the venue changes
+  locationName: "Party venue",
+  mapsLink: "https://maps.app.goo.gl/mWrJnFMaYSJoNX8T9",
+  // Optional map preview. Short links can't be embedded, so paste either:
+  //  - an address/place name, e.g. "Galle Face Green, Colombo", or
+  //  - the src from Google Maps > Share > Embed a map
+  // Leave "" to show a button instead of the preview.
+  mapEmbedQuery: "",
+  mapEmbedSrc: "",
+
+  phone: "+94 77 123 4567",
+  pickMeDeepLink: "pickme://",          // app deep link (change if you know the exact one)
+  pickMeWebsite: "https://pickme.lk",   // fallback
+
+  // Firebase – see README.md (Step 3). Leave apiKey empty to run in demo mode.
+  firebase: {
+    apiKey: "AIzaSyCjGxH8C15BlmDa9H0EWxS-EAXY7yaV0BY", authDomain: "party-240a9.firebaseapp.com", projectId: "party-240a9", storageBucket: "party-240a9.firebasestorage.app", messagingSenderId: "998148893449", appId: "1:998148893449:web:de9f7cef63efea211281d8"
+  } 
+};
+</script>
+
+<main>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+
+  <header class="hero">
+    <p class="k serif" style="font-style:italic">You're invited to</p>
+    <h1 id="title"></h1>
+    <p class="when" id="whenTxt"></p>
+    <div class="count" role="timer" aria-live="off">
+      <div><b id="d">0</b><span>days</span></div>
+      <div><b id="h">0</b><span>hours</span></div>
+      <div><b id="m">0</b><span>minutes</span></div>
+      <div><b id="s">0</b><span>seconds</span></div>
+    </div>
+  </header>
+
+  <div class="note" id="demoNote"><b>Demo mode:</b> add your Firebase keys in <code>CONFIG</code> so photos, chat and RSVPs are shared between guests (see README.md).</div>
+
+  <section class="card">
+    <h2>The details</h2>
+    <p id="desc" style="margin-bottom:10px"></p>
+    <div class="row"><span>📅</span><div><b id="dl"></b><small id="tl"></small></div></div>
+    <div class="row"><span>📍</span><div><b id="ln"></b><small><a id="ml" target="_blank" rel="noopener">View on Google Maps</a></small></div></div>
+    <div class="map" id="map"></div>
+    <div class="actions">
+      <button class="btn pm" id="pm"><span>🚕</span>Open PickMe</button>
+      <a class="btn ghost" id="call"><span>📞</span>Call host</a>
+      <a class="btn ghost" id="mp" target="_blank" rel="noopener"><span>🗺️</span>Open Maps</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Who's coming?</h2>
+    <div class="bar" style="margin:0">
+      <input id="rn" placeholder="Your name" maxlength="30" autocomplete="name">
+      <button id="rb">I'm in! 🎉</button>
+    </div>
+    <p class="empty" id="rc"></p>
+    <div class="chips" id="rl"></div>
+  </section>
+
+  <section class="card">
+    <h2>Party photos</h2>
+    <div class="bar">
+      <input id="pn" placeholder="Your name" maxlength="30">
+      <button id="pu">Add photos 📷</button>
+      <button class="ghost" id="pd">Download all</button>
+      <input type="file" id="pf" accept="image/*" multiple hidden>
+    </div>
+    <div class="grid" id="gal"></div>
+    <p class="empty" id="ge">No photos yet. Be the first to share one!</p>
+  </section>
+
+  <section class="card">
+    <h2>Party chat</h2>
+    <div id="msgs"></div>
+    <div class="bar" style="margin:0 0 8px"><input id="cn" placeholder="Your name" maxlength="30"></div>
+    <div id="cf"><input id="ci" placeholder="Say something merry…" maxlength="400" autocomplete="off"><button id="cs">Send</button></div>
+  </section>
+
+  <footer class="serif">Happy holidays 🎄</footer>
+  <div class="gb">GB</div>
+</main>
+
+<div id="lb"><div><img id="lbi" alt=""><p id="lbc"></p></div></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = t => { const e=$('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),2600); };
+const saved = k => { try{return localStorage.getItem(k)||''}catch(e){return ''} };
+const save = (k,v) => { try{localStorage.setItem(k,v)}catch(e){} };
+
+/* ---------- Fill content from CONFIG ---------- */
+document.title = CONFIG.partyName + " · Christmas Party";
+$('title').innerHTML = CONFIG.partyName.replace('&','<em>&amp;</em>').replace(/^(\S+)/,'$1<br>');
+$('whenTxt').textContent = CONFIG.dateLabel + " · " + CONFIG.timeLabel;
+$('desc').textContent = CONFIG.description;
+$('dl').textContent = CONFIG.dateLabel; $('tl').textContent = "Starts at " + CONFIG.timeLabel;
+$('ln').textContent = CONFIG.locationName;
+$('ml').href = $('mp').href = CONFIG.mapsLink;
+$('call').href = "tel:" + CONFIG.phone.replace(/[^+\d]/g,'');
+const mapSrc = CONFIG.mapEmbedSrc || (CONFIG.mapEmbedQuery && "https://maps.google.com/maps?q="+encodeURIComponent(CONFIG.mapEmbedQuery)+"&output=embed");
+$('map').innerHTML = mapSrc
+  ? `<iframe src="${mapSrc}" loading="lazy" title="Map"></iframe>`
+  : `<div><p style="margin-bottom:12px">📍 Tap to see the venue</p><a class="btn" href="${CONFIG.mapsLink}" target="_blank" rel="noopener">Open in Google Maps</a></div>`;
+
+/* ---------- Christmas lights ---------- */
+const cols = ['#ff3d4f','#ffffff','#b3121f','#ff7a86'];
+$('lights').innerHTML = Array.from({length:14},(_,i)=>`<i style="color:${cols[i%4]};background:${cols[i%4]};animation-delay:${(i*.37)%2.4}s"></i>`).join('');
+
+/* ---------- Countdown ---------- */
+const target = new Date(CONFIG.partyDate).getTime();
+function tick(){
+  let t = Math.max(0, target - Date.now());
+  const v = [Math.floor(t/864e5), Math.floor(t/36e5)%24, Math.floor(t/6e4)%60, Math.floor(t/1e3)%60];
+  ['d','h','m','s'].forEach((k,i)=>$(k).textContent = k==='d' ? v[i] : String(v[i]).padStart(2,'0'));
+}
+tick(); setInterval(tick,1000);
+
+/* ---------- Snow ---------- */
+(function(){
+  const c=$('snow'),x=c.getContext('2d');let W,H,f=[];
+  const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();addEventListener('resize',size);
+  for(let i=0;i<70;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,v:Math.random()*.8+.3,p:Math.random()*6});
+  (function draw(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.8)';
+    f.forEach(s=>{s.y+=s.v;s.p+=.01;s.x+=Math.sin(s.p)*.5;if(s.y>H){s.y=-5;s.x=Math.random()*W}
+      x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()});requestAnimationFrame(draw)})();
+})();
+
+/* ---------- PickMe: try the app, fall back to the website ---------- */
+$('pm').onclick = () => {
+  const t = Date.now();
+  location.href = CONFIG.pickMeDeepLink;
+  setTimeout(() => { if (!document.hidden && Date.now()-t < 2500) window.open(CONFIG.pickMeWebsite,'_blank'); }, 1200);
+};
+
+/* ---------- Backend: Firebase (or in-memory demo) ---------- */
+const live = !!CONFIG.firebase.apiKey;
+let db; if(live){ firebase.initializeApp(CONFIG.firebase); db = firebase.firestore(); } else $('demoNote').style.display='block';
+const demo = {rsvps:[],photos:[],messages:[]};
+const subs = {};
+// col(name).add(doc) / col(name).watch(callback) work for both modes
+function col(name){
+  return {
+    add: async d => {
+      d.ts = Date.now();
+      if(live) return db.collection(name).add(d);
+      demo[name].push({id:String(Math.random()),...d}); (subs[name]||[]).forEach(f=>f(demo[name]));
+    },
+    watch: cb => {
+      if(live) db.collection(name).orderBy('ts').onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))), e=>toast('Database error: '+e.code));
+      else (subs[name]=subs[name]||[]).push(cb);
+    }
+  };
+}
+
+/* ---------- Remember names across the three forms ---------- */
+['rn','pn','cn'].forEach(id=>{ $(id).value=saved('name'); $(id).addEventListener('input',e=>{save('name',e.target.value);['rn','pn','cn'].forEach(o=>$(o).value=e.target.value)}) });
+const needName = id => { const n=$(id).value.trim(); if(!n){toast('Please enter your name first');$(id).focus()} return n; };
+
+/* ---------- RSVP ---------- */
+col('rsvps').watch(list=>{
+  $('rc').textContent = list.length ? `${list.length} ${list.length===1?'guest is':'guests are'} coming` : 'Be the first to say you\'re coming!';
+  $('rl').innerHTML = list.map(r=>`<span>${esc(r.name)}</span>`).join('');
+});
+$('rb').onclick=async()=>{ const n=needName('rn'); if(!n)return; await col('rsvps').add({name:n}); toast('See you there, '+n+'! 🎄'); };
+
+/* ---------- Photos: resized in the browser, stored in Firestore (no paid Storage plan needed) ---------- */
+let photos=[];
+function shrink(file,max=1100){
+  return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    res(c.toDataURL('image/jpeg',.72))};img.onerror=rej;img.src=URL.createObjectURL(file)});
+}
+$('pu').onclick=()=>{ if(needName('pn')) $('pf').click(); };
+$('pf').onchange=async e=>{
+  const n=$('pn').value.trim(); const files=[...e.target.files]; e.target.value='';
+  for(let i=0;i<files.length;i++){ toast(`Uploading ${i+1} of ${files.length}…`);
+    try{ await col('photos').add({name:n,data:await shrink(files[i])}); }catch(err){ toast('Upload failed: '+(err.code||err.message)); return; } }
+  toast('Photos added! 📸');
+};
+col('photos').watch(list=>{
+  photos=list.slice().reverse(); $('ge').style.display=photos.length?'none':'block';
+  $('gal').innerHTML=photos.map((p,i)=>`<figure data-i="${i}"><img src="${p.data}" loading="lazy" alt="Photo by ${esc(p.name)}"><figcaption>${esc(p.name)}</figcaption></figure>`).join('');
+});
+$('gal').onclick=e=>{const f=e.target.closest('figure');if(!f)return;const p=photos[f.dataset.i];$('lbi').src=p.data;$('lbc').textContent='📷 '+p.name;$('lb').classList.add('on')};
+$('lb').onclick=()=>$('lb').classList.remove('on');
+$('pd').onclick=async()=>{
+  if(!photos.length) return toast('No photos to download yet');
+  toast('Preparing zip…'); const z=new JSZip();
+  photos.forEach((p,i)=>z.file(`${String(i+1).padStart(3,'0')}-${p.name.replace(/\W+/g,'_')}.jpg`,p.data.split(',')[1],{base64:true}));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(await z.generateAsync({type:'blob'})); a.download='merry-and-bright-photos.zip'; a.click();
+};
+
+/* ---------- Chat ---------- */
+col('messages').watch(list=>{
+  const box=$('msgs'),me=$('cn').value.trim(),end=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  box.innerHTML=list.slice(-100).map(m=>`<div class="m ${m.name===me?'me':''}"><b>${esc(m.name)}<time>${new Date(m.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time></b>${esc(m.text)}</div>`).join('')
+    || '<p class="empty">No messages yet. Say hello!</p>';
+  if(end) box.scrollTop=box.scrollHeight;
+});
+const send=async()=>{ const n=needName('cn'); const t=$('ci').value.trim(); if(!n||!t)return; $('ci').value=''; await col('messages').add({name:n,text:t}); };
+$('cs').onclick=send; $('ci').onkeydown=e=>{if(e.key==='Enter')send()};
+</script>
+</body>
+</html>
