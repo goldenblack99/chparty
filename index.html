@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Merry &amp; Bright · Christmas Party</title>
+<title>Christmas Party 2026</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,8 +170,7 @@ const CONFIG = {
   <section class="card">
     <h2>Party photos</h2>
     <div class="bar">
-      <input class="nm" id="pn" placeholder="Your name" maxlength="30">
-      <button id="pu">Add photos 📷</button>
+            <button id="pu">Add photos 📷</button>
       <button class="ghost" id="pd">Download all</button>
       <input type="file" id="pf" accept="image/*" multiple hidden>
     </div>
@@ -182,8 +181,7 @@ const CONFIG = {
   <section class="card">
     <h2>Party chat</h2>
     <div id="msgs"></div>
-    <div class="bar" style="margin:0 0 8px"><input class="nm" id="cn" placeholder="Your name" maxlength="30"></div>
-    <div id="cf"><input id="ci" placeholder="Say something merry…" maxlength="400" autocomplete="off"><button id="cs">Send</button></div>
+        <div id="cf"><input id="ci" placeholder="Say something merry…" maxlength="400" autocomplete="off"><button id="cs">Send</button></div>
   </section>
 
   <footer class="serif">Happy holidays 🎄</footer>
@@ -274,21 +272,22 @@ function col(name){
 }
 
 /* ---------- Remember names across the three forms ---------- */
-['rn','pn','cn'].forEach(id=>{ $(id).value=saved('name'); $(id).addEventListener('input',e=>{save('name',e.target.value);['rn','pn','cn'].forEach(o=>$(o).value=e.target.value)}) });
-// Once a guest joins via "Who's coming?", that name is locked everywhere else
+$('rn').value=saved('name'); $('rn').addEventListener('input',e=>save('name',e.target.value));
+// Photos, chat and walkie-talkie all use the name entered in "Who's coming?"; once they join it is locked
 function lockName(n){
-  ['rn','pn','cn'].forEach(id=>{ $(id).value=n; $(id).readOnly=true; $(id).title="Your name was set in Who's coming?"; });
+  $('rn').value=n; $('rn').readOnly=true;
   $('rb').disabled=true; $('rb').textContent="You're in ✓";
 }
 if(saved('lockedName')) lockName(saved('lockedName'));
-const needName = id => { const n=$(id).value.trim(); if(!n){toast('Please enter your name first');$(id).focus()} return n; };
+const myName = () => saved('lockedName') || $('rn').value.trim();
+const needName = () => { const n=myName(); if(!n){ toast("Add your name in “Who's coming?” first"); $('rn').scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>$('rn').focus(),400); } return n; };
 
 /* ---------- RSVP ---------- */
 col('rsvps').watch(list=>{
   $('rc').textContent = list.length ? `${list.length} ${list.length===1?'guest is':'guests are'} coming` : 'Be the first to say you\'re coming!';
   $('rl').innerHTML = list.map(r=>`<span>${esc(r.name)}</span>`).join('');
 });
-$('rb').onclick=async()=>{ const n=needName('rn'); if(!n)return; await col('rsvps').add({name:n}); save('lockedName',n); lockName(n); toast('See you there, '+n+'! 🎄'); };
+$('rb').onclick=async()=>{ const n=$('rn').value.trim(); if(!n){toast('Please enter your name first');return;} await col('rsvps').add({name:n}); save('lockedName',n); lockName(n); toast('See you there, '+n+'! 🎄'); };
 
 /* ---------- Photos: resized in the browser, stored in Firestore (no paid Storage plan needed) ---------- */
 let photos=[];
@@ -297,9 +296,9 @@ function shrink(file,max=1100){
     const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     res(c.toDataURL('image/jpeg',.72))};img.onerror=rej;img.src=URL.createObjectURL(file)});
 }
-$('pu').onclick=()=>{ if(needName('pn')) $('pf').click(); };
+$('pu').onclick=()=>{ if(needName()) $('pf').click(); };
 $('pf').onchange=async e=>{
-  const n=$('pn').value.trim(); const files=[...e.target.files]; e.target.value='';
+  const n=myName(); const files=[...e.target.files]; e.target.value='';
   for(let i=0;i<files.length;i++){ toast(`Uploading ${i+1} of ${files.length}…`);
     try{ await col('photos').add({name:n,data:await shrink(files[i])}); }catch(err){ toast('Upload failed: '+(err.code||err.message)); return; } }
   toast('Photos added! 📸');
@@ -319,12 +318,12 @@ $('pd').onclick=async()=>{
 
 /* ---------- Chat ---------- */
 col('messages').watch(list=>{
-  const box=$('msgs'),me=$('cn').value.trim(),end=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  const box=$('msgs'),me=myName(),end=box.scrollHeight-box.scrollTop-box.clientHeight<80;
   box.innerHTML=list.slice(-100).map(m=>`<div class="m ${m.name===me?'me':''}"><b>${esc(m.name)}<time>${new Date(m.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time></b>${esc(m.text)}</div>`).join('')
     || '<p class="empty">No messages yet. Say hello!</p>';
   if(end) box.scrollTop=box.scrollHeight;
 });
-const send=async()=>{ const n=needName('cn'); const t=$('ci').value.trim(); if(!n||!t)return; $('ci').value=''; await col('messages').add({name:n,text:t}); };
+const send=async()=>{ const n=needName(); const t=$('ci').value.trim(); if(!n||!t)return; $('ci').value=''; await col('messages').add({name:n,text:t}); };
 $('cs').onclick=send; $('ci').onkeydown=e=>{if(e.key==='Enter')send()};
 
 /* ---------- Walkie-talkie: hold to talk, release to send ---------- */
@@ -349,11 +348,9 @@ function paintSilent(){ $('sil').classList.toggle('on',silent); $('sil').textCon
 $('sil').onclick=()=>{ silent=!silent; save('silent',silent?'1':'0'); paintSilent(); if(silent) setStatus(''); toast(silent?'Walkie-talkie silent 🔕':'Walkie-talkie on 🔔'); };
 paintSilent();
 
-const talkName = () => saved('lockedName') || $('rn').value.trim();
 async function startTalk(e){
   e.preventDefault(); if(holding) return;
-  const n = talkName();
-  if(!n){ toast("Add your name in “Who's coming?” first"); $('rn').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  const n = needName(); if(!n) return;
   holding=true; $('ptt').classList.add('on'); try{ $('ptt').setPointerCapture(e.pointerId); }catch(_){}
   await radioSound('start');                       // play the walkie sound first, then talk
   if(!holding) return;
