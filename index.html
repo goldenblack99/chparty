@@ -78,6 +78,16 @@ h1 em{font-style:italic;font-weight:500;color:var(--gold)}
 .note{background:#d63a4e33;border:1px solid var(--berry);border-radius:14px;padding:12px 16px;margin-top:22px;display:none}
 footer{text-align:center;color:var(--mute);margin-top:34px}
 .gb{text-align:center;font:800 1.1rem Fraunces,serif;letter-spacing:.3em;color:var(--gold);margin-top:10px;padding-bottom:6px}
+.nm[readonly]{opacity:.7;cursor:not-allowed}
+/* Walkie-talkie dock (top right) */
+#wt{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:70;display:flex;flex-direction:column;align-items:center;gap:8px}
+#ptt{width:68px;height:68px;padding:0;flex-direction:column;gap:0;font-size:1.5rem;line-height:1.1;border:3px solid #fff3;box-shadow:0 6px 20px #000a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#ptt small{font-size:.58rem;letter-spacing:.08em}
+#ptt.on{background:#fff;color:#b3121f;transform:scale(1.1);animation:pulse .9s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #ff3d4f55}}
+#sil{width:42px;height:42px;padding:0;font-size:1.15rem}
+#sil.on{background:#fff;color:#111}
+#wst{position:fixed;top:calc(24px + env(safe-area-inset-top));right:92px;z-index:70;background:#000c;border:1px solid #ff3d4f88;padding:6px 12px;border-radius:999px;font-size:.8rem;font-weight:700;display:none;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
 </style>
 </head>
@@ -89,12 +99,11 @@ footer{text-align:center;color:var(--mute);margin-top:34px}
 ============================================================= -->
 <script>
 const CONFIG = {
-  partyName: "Merry & Bright",
+  partyName: "Christmas Fun 2026",
   // ISO date WITH timezone offset. +05:30 = Sri Lanka time.
   partyDate: "2026-12-27T10:00:00+05:30",
   dateLabel: "Sunday, 27 December 2026",
   timeLabel: "10:00 AM",
-
   description: "Join us for a joyful Christmas celebration filled with laughter, food, music and great company!",
 
   // Location – change these when the venue changes
@@ -114,7 +123,7 @@ const CONFIG = {
   // Firebase – see README.md (Step 3). Leave apiKey empty to run in demo mode.
   firebase: {
     apiKey: "AIzaSyCjGxH8C15BlmDa9H0EWxS-EAXY7yaV0BY", authDomain: "party-240a9.firebaseapp.com", projectId: "party-240a9", storageBucket: "party-240a9.firebasestorage.app", messagingSenderId: "998148893449", appId: "1:998148893449:web:de9f7cef63efea211281d8"
-  } 
+  }
 };
 </script>
 
@@ -151,7 +160,7 @@ const CONFIG = {
   <section class="card">
     <h2>Who's coming?</h2>
     <div class="bar" style="margin:0">
-      <input id="rn" placeholder="Your name" maxlength="30" autocomplete="name">
+      <input class="nm" id="rn" placeholder="Your name" maxlength="30" autocomplete="name">
       <button id="rb">I'm in! 🎉</button>
     </div>
     <p class="empty" id="rc"></p>
@@ -161,7 +170,7 @@ const CONFIG = {
   <section class="card">
     <h2>Party photos</h2>
     <div class="bar">
-      <input id="pn" placeholder="Your name" maxlength="30">
+      <input class="nm" id="pn" placeholder="Your name" maxlength="30">
       <button id="pu">Add photos 📷</button>
       <button class="ghost" id="pd">Download all</button>
       <input type="file" id="pf" accept="image/*" multiple hidden>
@@ -173,13 +182,19 @@ const CONFIG = {
   <section class="card">
     <h2>Party chat</h2>
     <div id="msgs"></div>
-    <div class="bar" style="margin:0 0 8px"><input id="cn" placeholder="Your name" maxlength="30"></div>
+    <div class="bar" style="margin:0 0 8px"><input class="nm" id="cn" placeholder="Your name" maxlength="30"></div>
     <div id="cf"><input id="ci" placeholder="Say something merry…" maxlength="400" autocomplete="off"><button id="cs">Send</button></div>
   </section>
 
   <footer class="serif">Happy holidays 🎄</footer>
   <div class="gb">GB</div>
 </main>
+
+<div id="wst" aria-live="polite"></div>
+<div id="wt">
+  <button id="ptt" aria-label="Hold to talk (walkie-talkie)">📻<small>HOLD</small></button>
+  <button id="sil" class="ghost" aria-label="Silent mode" title="Silent: mute incoming walkie-talkie">🔔</button>
+</div>
 
 <div id="lb"><div><img id="lbi" alt=""><p id="lbc"></p></div></div>
 <div id="toast"></div>
@@ -241,7 +256,7 @@ $('pm').onclick = () => {
 /* ---------- Backend: Firebase (or in-memory demo) ---------- */
 const live = !!CONFIG.firebase.apiKey;
 let db; if(live){ firebase.initializeApp(CONFIG.firebase); db = firebase.firestore(); } else $('demoNote').style.display='block';
-const demo = {rsvps:[],photos:[],messages:[]};
+const demo = {rsvps:[],photos:[],messages:[],voice:[]};
 const subs = {};
 // col(name).add(doc) / col(name).watch(callback) work for both modes
 function col(name){
@@ -260,6 +275,12 @@ function col(name){
 
 /* ---------- Remember names across the three forms ---------- */
 ['rn','pn','cn'].forEach(id=>{ $(id).value=saved('name'); $(id).addEventListener('input',e=>{save('name',e.target.value);['rn','pn','cn'].forEach(o=>$(o).value=e.target.value)}) });
+// Once a guest joins via "Who's coming?", that name is locked everywhere else
+function lockName(n){
+  ['rn','pn','cn'].forEach(id=>{ $(id).value=n; $(id).readOnly=true; $(id).title="Your name was set in Who's coming?"; });
+  $('rb').disabled=true; $('rb').textContent="You're in ✓";
+}
+if(saved('lockedName')) lockName(saved('lockedName'));
 const needName = id => { const n=$(id).value.trim(); if(!n){toast('Please enter your name first');$(id).focus()} return n; };
 
 /* ---------- RSVP ---------- */
@@ -267,7 +288,7 @@ col('rsvps').watch(list=>{
   $('rc').textContent = list.length ? `${list.length} ${list.length===1?'guest is':'guests are'} coming` : 'Be the first to say you\'re coming!';
   $('rl').innerHTML = list.map(r=>`<span>${esc(r.name)}</span>`).join('');
 });
-$('rb').onclick=async()=>{ const n=needName('rn'); if(!n)return; await col('rsvps').add({name:n}); toast('See you there, '+n+'! 🎄'); };
+$('rb').onclick=async()=>{ const n=needName('rn'); if(!n)return; await col('rsvps').add({name:n}); save('lockedName',n); lockName(n); toast('See you there, '+n+'! 🎄'); };
 
 /* ---------- Photos: resized in the browser, stored in Firestore (no paid Storage plan needed) ---------- */
 let photos=[];
@@ -305,6 +326,81 @@ col('messages').watch(list=>{
 });
 const send=async()=>{ const n=needName('cn'); const t=$('ci').value.trim(); if(!n||!t)return; $('ci').value=''; await col('messages').add({name:n,text:t}); };
 $('cs').onclick=send; $('ci').onkeydown=e=>{if(e.key==='Enter')send()};
+
+/* ---------- Walkie-talkie: hold to talk, release to send ---------- */
+// Short voice clips go through Firestore ('voice' collection); everyone else hears them with radio sounds.
+const CID = Math.random().toString(36).slice(2);
+let ac, silent = saved('silent')==='1', holding=false, rec=null, stream=null, chunks=[], tStart=0, q=Promise.resolve();
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const getAC = () => { ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); return ac; };
+document.addEventListener('pointerdown',()=>getAC(),{once:true}); // unlock audio on first tap
+function tone(f,t,d,v=.16){ const o=ac.createOscillator(),g=ac.createGain(); o.type='square'; o.frequency.value=f;
+  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d+.02); }
+function hiss(t,d,v=.12){ const n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++) a[i]=(Math.random()*2-1)*(1-i/n);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); f.type='bandpass'; f.frequency.value=2200; g.gain.value=v;
+  s.buffer=b; s.connect(f).connect(g).connect(ac.destination); s.start(t); }
+async function radioSound(kind){ getAC(); const t=ac.currentTime+.01;
+  if(kind==='start'){ hiss(t,.09); tone(1250,t+.08,.09); tone(1750,t+.17,.1); await sleep(300); }   // "channel open" chirp
+  else { tone(1750,t,.09); tone(1250,t+.1,.12); hiss(t+.22,.14); await sleep(380); } }              // roger beep + squelch tail
+
+function setStatus(t){ const e=$('wst'); e.textContent=t||''; e.style.display=t?'block':'none'; }
+function paintSilent(){ $('sil').classList.toggle('on',silent); $('sil').textContent=silent?'🔕':'🔔'; $('sil').title=silent?'Silent ON – tap to hear again':'Silent: mute incoming walkie-talkie'; }
+$('sil').onclick=()=>{ silent=!silent; save('silent',silent?'1':'0'); paintSilent(); if(silent) setStatus(''); toast(silent?'Walkie-talkie silent 🔕':'Walkie-talkie on 🔔'); };
+paintSilent();
+
+const talkName = () => saved('lockedName') || $('rn').value.trim();
+async function startTalk(e){
+  e.preventDefault(); if(holding) return;
+  const n = talkName();
+  if(!n){ toast("Add your name in “Who's coming?” first"); $('rn').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  holding=true; $('ptt').classList.add('on'); try{ $('ptt').setPointerCapture(e.pointerId); }catch(_){}
+  await radioSound('start');                       // play the walkie sound first, then talk
+  if(!holding) return;
+  try{ stream = stream || await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(err){ holding=false; $('ptt').classList.remove('on'); return toast('Microphone blocked. Allow mic access and try again'); }
+  if(!holding) return;
+  const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+  chunks=[]; rec=new MediaRecorder(stream,{...(mime&&{mimeType:mime}),audioBitsPerSecond:24000});
+  rec.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
+  rec.onstop=async()=>{ const ms=Date.now()-tStart; if(ms<500){ return toast('Hold the button while you talk'); }
+    const blob=new Blob(chunks,{type:rec.mimeType}); const audio=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
+    try{ await col('voice').add({name:n,cid:CID,audio,ms}); }catch(err){ toast('Could not send: '+(err.code||err.message)); } };
+  tStart=Date.now(); rec.start(); setStatus('🎙️ Talking…');
+  setTimeout(()=>holding&&endTalk(),20000);        // max 20 seconds per transmission
+}
+async function endTalk(){
+  if(!holding) return; holding=false; $('ptt').classList.remove('on'); setStatus('');
+  if(rec&&rec.state==='recording'){ rec.stop(); await radioSound('end'); }
+}
+const pb=$('ptt');
+pb.addEventListener('pointerdown',startTalk);
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pb.addEventListener(ev,endTalk));
+pb.addEventListener('contextmenu',e=>e.preventDefault());
+pb.addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&!e.repeat) startTalk(e); });
+pb.addEventListener('keyup',e=>{ if(e.key===' '||e.key==='Enter') endTalk(); });
+
+// Play a received clip through a "radio" filter (falls back to plain audio)
+async function playClip(d){
+  const bin=atob(d.audio.split(',')[1]), buf=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+  try{
+    const a=getAC(), data=await a.decodeAudioData(buf.buffer), s=a.createBufferSource(), hp=a.createBiquadFilter(), lp=a.createBiquadFilter(), g=a.createGain();
+    hp.type='highpass'; hp.frequency.value=400; lp.type='lowpass'; lp.frequency.value=3200; g.gain.value=1.6; s.buffer=data;
+    s.connect(hp).connect(lp).connect(g).connect(a.destination); s.start(); await new Promise(r=>s.onended=r);
+  }catch(_){ const au=new Audio(d.audio); await au.play(); await sleep((d.ms||2000)+200); }
+}
+function incoming(d){
+  if(d.cid===CID || silent) return;
+  q=q.then(async()=>{ if(silent) return; setStatus('🔊 '+d.name+' is talking…'); await radioSound('start'); await playClip(d); await radioSound('end'); setStatus(''); }).catch(()=>setStatus(''));
+}
+// Only listen for clips sent from now on (the first snapshot is old history, so it is skipped)
+let first=true; const seen=new Set();
+if(live){
+  db.collection('voice').where('ts','>',Date.now()-6e5).onSnapshot(s=>{
+    if(first){ first=false; return; }
+    s.docChanges().forEach(c=>c.type==='added'&&incoming(c.doc.data()));
+  }, e=>console.warn('voice',e.code));
+} else col('voice').watch(list=>list.forEach(d=>{ if(!seen.has(d.id)){ seen.add(d.id); incoming(d); } }));
 </script>
 </body>
 </html>
