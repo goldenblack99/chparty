@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Christmas Party 2026</title>
+<title>Merry &amp; Bright · Christmas Party</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -162,6 +162,7 @@ const CONFIG = {
     <div class="bar" style="margin:0">
       <input class="nm" id="rn" placeholder="Your name" maxlength="30" autocomplete="name">
       <button id="rb">I'm in! 🎉</button>
+      <button class="ghost" id="re" hidden>✏️ Edit</button>
     </div>
     <p class="empty" id="rc"></p>
     <div class="chips" id="rl"></div>
@@ -261,8 +262,12 @@ function col(name){
   return {
     add: async d => {
       d.ts = Date.now();
-      if(live) return db.collection(name).add(d);
-      demo[name].push({id:String(Math.random()),...d}); (subs[name]||[]).forEach(f=>f(demo[name]));
+      if(live) return (await db.collection(name).add(d)).id;
+      const id=String(Math.random()); demo[name].push({id,...d}); (subs[name]||[]).forEach(f=>f(demo[name])); return id;
+    },
+    update: async (id,patch) => {
+      if(live) return db.collection(name).doc(id).update(patch);
+      Object.assign(demo[name].find(x=>x.id===id)||{},patch); (subs[name]||[]).forEach(f=>f(demo[name]));
     },
     watch: cb => {
       if(live) db.collection(name).orderBy('ts').onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))), e=>toast('Database error: '+e.code));
@@ -276,18 +281,41 @@ $('rn').value=saved('name'); $('rn').addEventListener('input',e=>save('name',e.t
 // Photos, chat and walkie-talkie all use the name entered in "Who's coming?"; once they join it is locked
 function lockName(n){
   $('rn').value=n; $('rn').readOnly=true;
-  $('rb').disabled=true; $('rb').textContent="You're in ✓";
+  $('rb').disabled=true; $('rb').textContent="You're in ✓"; $('re').hidden=false; $('re').textContent='✏️ Edit';
 }
 if(saved('lockedName')) lockName(saved('lockedName'));
 const myName = () => saved('lockedName') || $('rn').value.trim();
 const needName = () => { const n=myName(); if(!n){ toast("Add your name in “Who's coming?” first"); $('rn').scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>$('rn').focus(),400); } return n; };
 
 /* ---------- RSVP ---------- */
+let rsvpList=[];
 col('rsvps').watch(list=>{
+  rsvpList=list;
   $('rc').textContent = list.length ? `${list.length} ${list.length===1?'guest is':'guests are'} coming` : 'Be the first to say you\'re coming!';
   $('rl').innerHTML = list.map(r=>`<span>${esc(r.name)}</span>`).join('');
 });
-$('rb').onclick=async()=>{ const n=$('rn').value.trim(); if(!n){toast('Please enter your name first');return;} await col('rsvps').add({name:n}); save('lockedName',n); lockName(n); toast('See you there, '+n+'! 🎄'); };
+$('rb').onclick=async()=>{ const n=$('rn').value.trim(); if(!n){toast('Please enter your name first');return;} const id=await col('rsvps').add({name:n}); save('rsvpId',id); save('lockedName',n); lockName(n); toast('See you there, '+n+'! 🎄'); };
+
+// Edit your name: unlock the field, then Save updates your chip in the guest list automatically
+let editing=false;
+async function saveName(){
+  const n=$('rn').value.trim(), old=saved('lockedName');
+  if(!n) return toast('Please enter your name first');
+  if(n!==old){
+    try{
+      let id=saved('rsvpId'); if(!id){ const m=rsvpList.find(r=>r.name===old); id=m&&m.id; }   // joined before edit existed
+      if(id) await col('rsvps').update(id,{name:n}); else id=await col('rsvps').add({name:n});
+      save('rsvpId',id);
+    }catch(err){ return toast('Could not update: '+(err.code||err.message)); }
+    save('lockedName',n); save('name',n); toast('Name updated to '+n+' ✓');
+  }
+  editing=false; lockName(n);
+}
+$('re').onclick=()=>{
+  if(editing) return saveName();
+  editing=true; $('rn').readOnly=false; $('rn').focus(); $('re').textContent='💾 Save';
+};
+$('rn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&editing) saveName(); });
 
 /* ---------- Photos: resized in the browser, stored in Firestore (no paid Storage plan needed) ---------- */
 let photos=[];
