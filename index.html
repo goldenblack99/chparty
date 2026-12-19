@@ -288,9 +288,13 @@ const myName = () => saved('lockedName') || $('rn').value.trim();
 const needName = () => { const n=myName(); if(!n){ toast("Add your name in “Who's coming?” first"); $('rn').scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>$('rn').focus(),400); } return n; };
 
 /* ---------- RSVP ---------- */
-let rsvpList=[];
+let rsvpList=[], healed=false;
 col('rsvps').watch(list=>{
   rsvpList=list;
+  // Self-heal: if this guest joined before but their entry is gone (e.g. database was cleared), add it back once
+  if(!healed){ healed=true; const me=saved('lockedName');
+    if(me && !list.some(r=>r.id===saved('rsvpId'))){ const m=list.find(r=>r.name===me);
+      if(m) save('rsvpId',m.id); else col('rsvps').add({name:me}).then(id=>save('rsvpId',id)); } }
   $('rc').textContent = list.length ? `${list.length} ${list.length===1?'guest is':'guests are'} coming` : 'Be the first to say you\'re coming!';
   $('rl').innerHTML = list.map(r=>`<span>${esc(r.name)}</span>`).join('');
 });
@@ -303,7 +307,7 @@ async function saveName(){
   if(!n) return toast('Please enter your name first');
   if(n!==old){
     try{
-      let id=saved('rsvpId'); if(!id){ const m=rsvpList.find(r=>r.name===old); id=m&&m.id; }   // joined before edit existed
+      let id=saved('rsvpId'); if(!id||!rsvpList.some(r=>r.id===id)){ const m=rsvpList.find(r=>r.name===old); id=m&&m.id; }   // entry missing/old: find by name, else add new
       if(id) await col('rsvps').update(id,{name:n}); else id=await col('rsvps').add({name:n});
       save('rsvpId',id);
     }catch(err){ return toast('Could not update: '+(err.code||err.message)); }
